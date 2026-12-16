@@ -2,10 +2,20 @@
 Get-Process rider64, "Rider.Backend" -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # 2. Delete caches & ReSharper solution caches across installed Rider versions
-Get-ChildItem "$env:LOCALAPPDATA\JetBrains\Rider*" -Directory | ForEach-Object {
-    Remove-Item "$($_.FullName)\caches" -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item "$($_.FullName)\resharper-host\local\Transient" -Recurse -Force -ErrorAction SilentlyContinue
-    Remove-Item "$($_.FullName)\index" -Recurse -Force -ErrorAction SilentlyContinue
+$cacheDirs = @(
+    "caches",                         # virtual file system cache
+    "index",                          # IntelliJ frontend indices
+    "LocalHistory",                   # local history
+    "resharper-host\local\Transient"  # ReSharper host caches
+)
+$riderDirs = Get-ChildItem -Path "$env:LOCALAPPDATA\JetBrains" -Directory -Filter "Rider*"
+foreach ($dir in $riderDirs) {
+    foreach ($sub in $cacheDirs) {
+        $fullPath = Join-Path $dir.FullName $sub
+        if (Test-Path $fullPath) {
+            Remove-Item -Path $fullPath -Recurse -Force
+        }
+    }
 }
 
 # 3. Wipe the entire local system cache directory for Rider
