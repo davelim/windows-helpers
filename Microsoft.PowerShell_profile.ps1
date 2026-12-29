@@ -16,6 +16,18 @@ $pythonVenvs = "C:\Users\$env:USERNAME\venvs"
 # Set-PSReadLineOption -ViModeIndicator Cursor
 # Remove-PSReadLineKeyHandler -Chord 'Ctrl+v'
 
+# ENVIRONMENT VARIABLES
+## VSToolsPath (build from PowerShell)
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$vs = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -format json
+    | ConvertFrom-Json
+    | Select-Object -First 1
+if ($vs) {
+    $env:VSToolsPath = Join-Path `
+       $vs.installationPath `
+       ("MSBuild\Microsoft\VisualStudio\v{0}.0" -f $vs.installationVersion.Split('.')[0])
+}
+
 # HELPERS
 function AddPath {
     param (
